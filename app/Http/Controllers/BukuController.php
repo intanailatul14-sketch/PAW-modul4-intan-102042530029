@@ -90,6 +90,8 @@ class BukuController extends Controller
             'tahun_terbit' => 'required|integer',
             'stok'         => 'required|integer|min:0',
             // TODO 4: Tambahkan validasi untuk berkas 'cover' (nullable|image|mimes:jpeg,png,jpg|max:2048)
+            'cover'        => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+
         ], [
             'judul.required'        => 'Judul buku wajib diisi.',
             'judul.max'             => 'Judul buku maksimal 100 karakter.',
@@ -109,6 +111,10 @@ class BukuController extends Controller
 
         // TODO 4: Periksa jika ada berkas 'cover' yang diunggah ($request->hasFile('cover')),
         // simpan berkas ke disk 'public' folder 'buku', dan masukkan path-nya ke $validated['cover']
+        if ($request->hasFile('cover')) {
+            $validated['cover'] = $request->file('cover')
+                ->store('buku', 'public');
+        }
 
         Buku::create($validated);
 
@@ -146,6 +152,7 @@ class BukuController extends Controller
             'tahun_terbit' => 'required|integer',
             'stok'         => 'required|integer|min:0',
             // TODO 4: Tambahkan validasi untuk berkas 'cover' (nullable|image|mimes:jpeg,png,jpg|max:2048)
+            'cover'        => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ], [
             'judul.required'        => 'Judul buku wajib diisi.',
             'judul.max'             => 'Judul buku maksimal 100 karakter.',
@@ -166,6 +173,17 @@ class BukuController extends Controller
         // TODO 5: Periksa jika ada berkas 'cover' baru yang diunggah:
         // 1. Hapus berkas cover fisik lama dari Storage::disk('public') jika ada
         // 2. Simpan berkas cover baru ke folder 'buku' pada disk 'public' dan simpan ke $validated['cover']
+        if ($request->hasFile('cover')) {
+
+            // Hapus cover lama jika tersedia
+            if ($buku->cover) {
+                Storage::disk('public')->delete($buku->cover);
+            }
+
+            // Simpan cover baru
+            $validated['cover'] = $request->file('cover')
+                ->store('buku', 'public');
+        }
 
         $buku->update($validated);
 
@@ -186,7 +204,9 @@ class BukuController extends Controller
         }
 
         // TODO 6: Hapus berkas fisik 'cover' dari Storage::disk('public') sebelum record buku dihapus jika data cover ada
-
+        if ($buku->cover) {
+    Storage::disk('public')->delete($buku->cover);
+}
         $buku->delete();
 
         return redirect()->route('buku.index')

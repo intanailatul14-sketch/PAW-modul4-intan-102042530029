@@ -69,6 +69,8 @@
                     <tr>
                         <th class="ps-3" style="width: 50px;">No</th>
                         {{-- TODO 9: Tambahkan header kolom Sampul --}}
+                        <th class="text-center">Sampul</th>
+
                         <th>Judul Buku</th>
                         <th>Penulis</th>
                         <th>Penerbit</th>
@@ -77,43 +79,90 @@
                         <th class="text-end pe-3" style="width: 170px;">Aksi</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     @forelse($buku as $index => $item)
                         <tr>
-                            <td class="ps-3 text-muted">{{ $buku->firstItem() + $index }}</td>
-                            {{-- TODO 9: Tampilkan thumbnail sampul buku ($item->cover) jika ada menggunakan asset('storage/' . $item->cover) --}}
-                            <td class="fw-semibold text-dark">{{ $item->judul }}</td>
-                            <td>{{ $item->penulis }}</td>
-                            <td>{{ $item->penerbit }}</td>
-                            <td class="text-center">{{ $item->tahun_terbit }}</td>
+                            <td class="ps-3 text-muted">
+                                {{ $buku->firstItem() + $index }}
+                            </td>
+
+                            {{-- TODO 9: Thumbnail sampul buku --}}
                             <td class="text-center">
-                                @if($item->stok > 0)
-                                    <span class="badge bg-secondary px-2 py-1">{{ $item->stok }}</span>
+                                @if($item->cover)
+                                    <img
+                                        src="{{ asset('storage/' . $item->cover) }}"
+                                        alt="Sampul {{ $item->judul }}"
+                                        class="img-thumbnail"
+                                        style="width: 55px; height: 75px; object-fit: cover;"
+                                    >
                                 @else
-                                    <span class="badge bg-dark px-2 py-1">Habis (0)</span>
+                                    <span class="text-muted small">
+                                        <i class="bi bi-image"></i> Tidak ada
+                                    </span>
                                 @endif
                             </td>
+
+                            <td class="fw-semibold text-dark">
+                                {{ $item->judul }}
+                            </td>
+
+                            <td>{{ $item->penulis }}</td>
+                            <td>{{ $item->penerbit }}</td>
+
+                            <td class="text-center">
+                                {{ $item->tahun_terbit }}
+                            </td>
+
+                            <td class="text-center">
+                                @if($item->stok > 0)
+                                    <span class="badge bg-secondary px-2 py-1">
+                                        {{ $item->stok }}
+                                    </span>
+                                @else
+                                    <span class="badge bg-dark px-2 py-1">
+                                        Habis (0)
+                                    </span>
+                                @endif
+                            </td>
+
                             <td class="text-end pe-3">
-                                <a href="{{ route('buku.show', $item->id) }}" class="btn btn-sm btn-outline-secondary me-1" title="Detail">
+                                <a href="{{ route('buku.show', $item->id) }}"
+                                   class="btn btn-sm btn-outline-secondary me-1"
+                                   title="Detail">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{{ route('buku.edit', $item->id) }}" class="btn btn-sm btn-outline-secondary me-1" title="Edit">
+
+                                <a href="{{ route('buku.edit', $item->id) }}"
+                                   class="btn btn-sm btn-outline-secondary me-1"
+                                   title="Edit">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <form action="{{ route('buku.destroy', $item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus buku ini beserta berkas gambarnya?')">
+
+                                <form action="{{ route('buku.destroy', $item->id) }}"
+                                      method="POST"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus buku ini beserta berkas gambarnya?')">
+
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Hapus">
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-secondary"
+                                            title="Hapus">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>
                             </td>
                         </tr>
+
                     @empty
                         <tr>
                             <td colspan="8" class="text-center py-4 text-muted">
                                 @if(request('search'))
-                                    Buku dengan kata kunci <strong>"{{ request('search') }}"</strong> tidak ditemukan.
+                                    Buku dengan kata kunci
+                                    <strong>"{{ request('search') }}"</strong>
+                                    tidak ditemukan.
                                 @else
                                     Belum ada data buku tersedia.
                                 @endif
@@ -122,17 +171,26 @@
                     @endforelse
                 </tbody>
             </table>
+
         </div>
     </div>
+
     @if($buku->hasPages())
         <div class="card-footer bg-white py-3 d-flex justify-content-between align-items-center">
+
             <small class="text-muted">
-                Menampilkan {{ $buku->firstItem() ?? 0 }} - {{ $buku->lastItem() ?? 0 }} dari {{ $buku->total() }} buku
+                Menampilkan {{ $buku->firstItem() ?? 0 }}
+                - {{ $buku->lastItem() ?? 0 }}
+                dari {{ $buku->total() }} buku
             </small>
+
             <div>
                 {{ $buku->links('pagination::bootstrap-5') }}
             </div>
+
         </div>
     @endif
+
 </div>
+
 @endsection
